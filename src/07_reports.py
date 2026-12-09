@@ -332,9 +332,9 @@ See `results/figures/slides/`: fig_degrees.png, fig_communities_rfm.png, fig_who
 
 ## Links
 
-- Repository: {REPO} (not pushed yet)
-- Project page: {PAGES} (not pushed yet)
-- Paper PDF: {PAPER} (not pushed yet)
+- Repository: {REPO}
+- Project page: {PAGES}
+- Paper PDF: {PAPER}
 """
 (c.ROOT / "results" / "slides_inputs.md").write_text(slides)
 print("wrote docs/index.html, README.md, results/slides_inputs.md")

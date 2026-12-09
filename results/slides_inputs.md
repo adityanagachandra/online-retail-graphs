@@ -190,6 +190,6 @@ See `results/figures/slides/`: fig_degrees.png, fig_communities_rfm.png, fig_who
 
 ## Links
 
-- Repository: https://github.com/adityanagachandra/online-retail-graphs (not pushed yet)
-- Project page: https://adityanagachandra.github.io/online-retail-graphs/ (not pushed yet)
-- Paper PDF: https://adityanagachandra.github.io/online-retail-graphs/paper.pdf (not pushed yet)
+- Repository: https://github.com/adityanagachandra/online-retail-graphs
+- Project page: https://adityanagachandra.github.io/online-retail-graphs/
+- Paper PDF: https://adityanagachandra.github.io/online-retail-graphs/paper.pdf
