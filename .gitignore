@@ -1,0 +1,12 @@
+data/*
+!data/README.md
+__pycache__/
+.pytest_cache/
+*.aux
+*.log
+*.out
+*.blg
+*.bbl
+*.fls
+*.fdb_latexmk
+.DS_Store
