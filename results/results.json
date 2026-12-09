@@ -1,0 +1,761 @@
+{
+  "cleaning": {
+    "lines_raw": 541909,
+    "removed_no_customer": 135080,
+    "removed_cancellations": 8905,
+    "removed_non_product": 1554,
+    "removed_nonpositive": 33,
+    "lines_clean": 396337
+  },
+  "matching": {
+    "cancel_lines": 8905,
+    "matched": 7387,
+    "unmatched_product": 1133,
+    "unmatched_non_product": 385,
+    "units_removed": 249418,
+    "lines_zeroed": 2606,
+    "lines_after_matching": 393731,
+    "units_before": 5157354,
+    "units_after": 4907936,
+    "max_line_units_before": 80995,
+    "max_line_units_after": 4800
+  },
+  "graph": {
+    "customers": 4324,
+    "products": 3645,
+    "edges": 264802,
+    "density": 0.016801112621169494,
+    "components": 1,
+    "invoices": 18280,
+    "countries": 37,
+    "uk_line_share": 0.8936456616319264,
+    "cust_deg_median": 35.0,
+    "cust_deg_max": 1756,
+    "cust_deg_mean": 61.24005550416281,
+    "prod_deg_median": 40.0,
+    "prod_deg_max": 873,
+    "orders_per_customer_median": 2.0,
+    "units_per_line_median": 5.0,
+    "top10pct_product_edge_share": 0.3969871828762623,
+    "projection_edges_top_product": 380628,
+    "lines": 393731,
+    "unmatched": {
+      "customers": 4334,
+      "products": 3659,
+      "edges": 266221,
+      "density": 0.016787692048470353,
+      "components": 1,
+      "invoices": 18402,
+      "countries": 37,
+      "uk_line_share": 0.8931414427620938,
+      "cust_deg_median": 35.0,
+      "cust_deg_max": 1785,
+      "cust_deg_mean": 61.42616520535302,
+      "prod_deg_median": 40.0,
+      "prod_deg_max": 881,
+      "orders_per_customer_median": 2.0,
+      "units_per_line_median": 6.0,
+      "top10pct_product_edge_share": 0.3970460632331784,
+      "projection_edges_top_product": 387640,
+      "lines": 396337
+    },
+    "edges_unmatched": 266221,
+    "customers_unmatched": 4334,
+    "products_unmatched": 3659,
+    "prod_deg_max_unmatched": 881,
+    "projection_edges_top_product_unmatched": 387640,
+    "edges_lost_by_matching": 1419
+  },
+  "q1": {
+    "k_rfm": 4,
+    "silhouette": {
+      "2": 0.433625074173143,
+      "3": 0.34000909288756764,
+      "4": 0.33870557160570713,
+      "5": 0.3158428342580759,
+      "6": 0.3131599155882366,
+      "7": 0.30762751942159827,
+      "8": 0.2939327014913144
+    },
+    "segment_profile": [
+      {
+        "segment": 0,
+        "recency": 173.0,
+        "frequency": 1.0,
+        "monetary": 290.4,
+        "size": 1643
+      },
+      {
+        "segment": 1,
+        "recency": 16.0,
+        "frequency": 2.0,
+        "monetary": 468.3,
+        "size": 811
+      },
+      {
+        "segment": 2,
+        "recency": 53.0,
+        "frequency": 4.0,
+        "monetary": 1316.8,
+        "size": 1188
+      },
+      {
+        "segment": 3,
+        "recency": 8.0,
+        "frequency": 10.0,
+        "monetary": 3659.5,
+        "size": 682
+      }
+    ],
+    "n_communities": 8,
+    "Q_B": 0.2058622791306112,
+    "Q_newman": 0.2057482149879361,
+    "Q_B_over_seeds": [
+      0.2058622791306112,
+      0.2025654548302427,
+      0.20529422601243016,
+      0.20184106566684143,
+      0.202191338032095
+    ],
+    "n_communities_over_seeds": [
+      8,
+      9,
+      6,
+      5,
+      6
+    ],
+    "ari_between_seeds_min": 0.26554790058234884,
+    "ari_rfm": 0.00740969245748225,
+    "nmi_rfm": 0.010905470464295528,
+    "community_profile": [
+      {
+        "community": 1,
+        "customers": 1484,
+        "products": 958,
+        "uk_share": 0.9723719676549866,
+        "top_countries": {
+          "United Kingdom": 1443,
+          "France": 7,
+          "Germany": 5
+        },
+        "top_products": [
+          "WHITE HANGING HEART T-LIGHT HOLDER",
+          "PARTY BUNTING",
+          "ASSORTED COLOUR BIRD ORNAMENT"
+        ]
+      },
+      {
+        "community": 2,
+        "customers": 1091,
+        "products": 600,
+        "uk_share": 0.9248395967002749,
+        "top_countries": {
+          "United Kingdom": 1009,
+          "France": 18,
+          "Germany": 17
+        },
+        "top_products": [
+          "REGENCY CAKESTAND 3 TIER",
+          "PAPER CHAIN KIT 50'S CHRISTMAS",
+          "BAKING SET 9 PIECE RETROSPOT"
+        ]
+      },
+      {
+        "community": 3,
+        "customers": 927,
+        "products": 479,
+        "uk_share": 0.7583603020496225,
+        "top_countries": {
+          "United Kingdom": 703,
+          "Germany": 60,
+          "France": 53
+        },
+        "top_products": [
+          "JUMBO BAG RED RETROSPOT",
+          "PACK OF 72 RETROSPOT CAKE CASES",
+          "LUNCH BAG RED RETROSPOT"
+        ]
+      },
+      {
+        "community": 4,
+        "customers": 814,
+        "products": 1568,
+        "uk_share": 0.9176904176904177,
+        "top_countries": {
+          "United Kingdom": 747,
+          "Germany": 12,
+          "France": 9
+        },
+        "top_products": [
+          "REX CASH+CARRY JUMBO SHOPPER",
+          "CLOTHES PEGS RETROSPOT PACK 24",
+          "SET/5 RED RETROSPOT LID GLASS BOWLS"
+        ]
+      },
+      {
+        "community": 5,
+        "customers": 4,
+        "products": 35,
+        "uk_share": 0.75,
+        "top_countries": {
+          "United Kingdom": 3,
+          "Belgium": 1
+        },
+        "top_products": [
+          "EASTER TIN BUCKET",
+          "PINK FELT EASTER RABBIT GARLAND",
+          "CHUNKY SILVER NECKLACE PASTEL FLOWE"
+        ]
+      },
+      {
+        "community": 6,
+        "customers": 2,
+        "products": 1,
+        "uk_share": 1.0,
+        "top_countries": {
+          "United Kingdom": 2
+        },
+        "top_products": [
+          "CHEST NATURAL WOOD 20 DRAWERS"
+        ]
+      },
+      {
+        "community": 7,
+        "customers": 1,
+        "products": 2,
+        "uk_share": 1.0,
+        "top_countries": {
+          "United Kingdom": 1
+        },
+        "top_products": [
+          "ACRYLIC JEWEL SNOWFLAKE,PINK",
+          "PINK CHRISTMAS FLOCK DROPLET"
+        ]
+      },
+      {
+        "community": 8,
+        "customers": 1,
+        "products": 2,
+        "uk_share": 1.0,
+        "top_countries": {
+          "United Kingdom": 1
+        },
+        "top_products": [
+          "HANGING RIDGE GLASS T-LIGHT HOLDER",
+          "BLACK CHERRY LIGHTS"
+        ]
+      }
+    ],
+    "small_communities": 4,
+    "customers_in_large_communities": 0.9981498612395929,
+    "ari_rfm_by_k": {
+      "2": 0.0021194461520050107,
+      "3": 0.005597631386963618,
+      "4": 0.00740969245748225,
+      "5": 0.007281880020518641,
+      "6": 0.006635531714710219,
+      "7": 0.00664132190945184,
+      "8": 0.005429025970925759
+    },
+    "nmi_rfm_by_k": {
+      "2": 0.004842314184708902,
+      "3": 0.006757618685708161,
+      "4": 0.010905470464295528,
+      "5": 0.010433362323610015,
+      "6": 0.011033455191321241,
+      "7": 0.011226800743768762,
+      "8": 0.010517346550397674
+    }
+  },
+  "q2": {
+    "definition": "mean units per line in top 10% of customers",
+    "spearman_degree_pagerank": 0.9937304282778875,
+    "top10": {
+      "n_wholesale": 433,
+      "n_other": 3891,
+      "degree_median_wholesale": 10.0,
+      "degree_median_other": 39.0,
+      "degree_p": 2.518690544615215e-73,
+      "degree_cliffs_delta": -0.5298085295432167,
+      "pagerank_median_wholesale": 7.277745365620193e-05,
+      "pagerank_median_other": 0.00015886104824472576,
+      "pagerank_p": 1.880390072877428e-71,
+      "pagerank_cliffs_delta": -0.5228534137225539,
+      "community_chi2": 11.553019783253657,
+      "community_dof": 3,
+      "community_p": 0.009082239476729795,
+      "community_cramers_v": 0.05173769073910443,
+      "community_share_wholesale": {
+        "1": 0.2748,
+        "2": 0.2887,
+        "3": 0.2171,
+        "4": 0.2194
+      },
+      "community_share_other": {
+        "1": 0.3515,
+        "2": 0.2488,
+        "3": 0.2145,
+        "4": 0.1852
+      },
+      "units_cutoff": 26.704000000000015
+    },
+    "top5": {
+      "n_wholesale": 222,
+      "n_other": 4102,
+      "degree_median_wholesale": 6.0,
+      "degree_median_other": 37.0,
+      "degree_p": 2.3342386502931336e-51,
+      "degree_cliffs_delta": -0.5998084871805008,
+      "pagerank_median_wholesale": 5.735303505457612e-05,
+      "pagerank_median_other": 0.00015480721588704362,
+      "pagerank_p": 1.0591770255842232e-50,
+      "pagerank_cliffs_delta": -0.5958607315262605,
+      "community_chi2": 14.07917475135337,
+      "community_dof": 3,
+      "community_p": 0.002799339425770835,
+      "community_cramers_v": 0.057114697600208354,
+      "community_share_wholesale": {
+        "1": 0.2387,
+        "2": 0.3108,
+        "3": 0.2703,
+        "4": 0.1802
+      },
+      "community_share_other": {
+        "1": 0.3495,
+        "2": 0.2496,
+        "3": 0.2118,
+        "4": 0.1891
+      },
+      "units_cutoff": 48.0
+    },
+    "top20": {
+      "n_wholesale": 865,
+      "n_other": 3459,
+      "degree_median_wholesale": 17.0,
+      "degree_median_other": 41.0,
+      "degree_p": 2.920268589957053e-70,
+      "degree_cliffs_delta": -0.3889496613508866,
+      "pagerank_median_wholesale": 9.177196590824721e-05,
+      "pagerank_median_other": 0.0001662089612635585,
+      "pagerank_p": 1.2363454799388564e-69,
+      "pagerank_cliffs_delta": -0.3871893209805367,
+      "community_chi2": 27.552881336454693,
+      "community_dof": 3,
+      "community_p": 4.507890082424354e-06,
+      "community_cramers_v": 0.07989926659676136,
+      "community_share_wholesale": {
+        "1": 0.2751,
+        "2": 0.2809,
+        "3": 0.215,
+        "4": 0.2289
+      },
+      "community_share_other": {
+        "1": 0.3611,
+        "2": 0.2457,
+        "3": 0.2147,
+        "4": 0.1785
+      },
+      "units_cutoff": 16.51975659229209
+    }
+  },
+  "q3": {
+    "cutoffs": [
+      {
+        "cutoff": "2011-09-01",
+        "alpha": 0.85,
+        "train_customers": 3309,
+        "train_products": 3382,
+        "train_edges": 161472,
+        "eval_customers": 1401,
+        "truth_median_size": 16.0,
+        "metrics": {
+          "ppr": {
+            "recall@5": {
+              "mean": 0.014088878844648309,
+              "lo": 0.011801070827905808,
+              "hi": 0.01669550242291484
+            },
+            "recall@10": {
+              "mean": 0.02538553786069752,
+              "lo": 0.02226348777095084,
+              "hi": 0.028600941318231297
+            },
+            "recall@20": {
+              "mean": 0.04753554147109437,
+              "lo": 0.043173956565038904,
+              "hi": 0.052150753250592215
+            },
+            "ndcg@5": {
+              "mean": 0.05125729084840296,
+              "lo": 0.04554794702747377,
+              "hi": 0.05728759218119864
+            },
+            "ndcg@10": {
+              "mean": 0.05122479524794719,
+              "lo": 0.04654935934287213,
+              "hi": 0.056432943129155144
+            },
+            "ndcg@20": {
+              "mean": 0.05585318564621563,
+              "lo": 0.05142909416778424,
+              "hi": 0.06045209425914473
+            }
+          },
+          "popularity": {
+            "recall@5": {
+              "mean": 0.011565937759765136,
+              "lo": 0.009478482049725763,
+              "hi": 0.013963551141694801
+            },
+            "recall@10": {
+              "mean": 0.021030867263100148,
+              "lo": 0.018401205687845385,
+              "hi": 0.02428343387372236
+            },
+            "recall@20": {
+              "mean": 0.03698614672163722,
+              "lo": 0.03347055389066927,
+              "hi": 0.04112209970112034
+            },
+            "ndcg@5": {
+              "mean": 0.04356467566122763,
+              "lo": 0.03832197400447082,
+              "hi": 0.04920579552382702
+            },
+            "ndcg@10": {
+              "mean": 0.043488628480082635,
+              "lo": 0.039228440754110576,
+              "hi": 0.04822869909381024
+            },
+            "ndcg@20": {
+              "mean": 0.046596360082353655,
+              "lo": 0.04276513945093755,
+              "hi": 0.050893371582488814
+            }
+          },
+          "rfm": {
+            "recall@5": {
+              "mean": 0.012205815135740731,
+              "lo": 0.010138036796279106,
+              "hi": 0.014913270557557805
+            },
+            "recall@10": {
+              "mean": 0.02233181245583147,
+              "lo": 0.01957297197876628,
+              "hi": 0.02574317503806309
+            },
+            "recall@20": {
+              "mean": 0.03742082108611445,
+              "lo": 0.03365088074492513,
+              "hi": 0.041656013847169764
+            },
+            "ndcg@5": {
+              "mean": 0.04567114209783227,
+              "lo": 0.040406485286907434,
+              "hi": 0.05161725298476526
+            },
+            "ndcg@10": {
+              "mean": 0.046464674404929796,
+              "lo": 0.04200999479601142,
+              "hi": 0.05130102112493758
+            },
+            "ndcg@20": {
+              "mean": 0.04697714961196819,
+              "lo": 0.04316857788931967,
+              "hi": 0.05142785325656106
+            }
+          }
+        },
+        "diff_ppr_pop_recall@10": {
+          "mean": 0.004354670597597371,
+          "lo": 0.003068620807242701,
+          "hi": 0.0058980270198732716
+        },
+        "diff_ppr_rfm_recall@10": {
+          "mean": 0.0030537254048660528,
+          "lo": 0.0009243124669513946,
+          "hi": 0.005054372025283701
+        }
+      },
+      {
+        "cutoff": "2011-10-01",
+        "alpha": 0.85,
+        "train_customers": 3606,
+        "train_products": 3487,
+        "train_edges": 187293,
+        "eval_customers": 1630,
+        "truth_median_size": 17.0,
+        "metrics": {
+          "ppr": {
+            "recall@5": {
+              "mean": 0.014255604505720602,
+              "lo": 0.011752230029011313,
+              "hi": 0.016942529141001816
+            },
+            "recall@10": {
+              "mean": 0.02489779372120206,
+              "lo": 0.02164530174003665,
+              "hi": 0.028646637425049325
+            },
+            "recall@20": {
+              "mean": 0.045464379747620305,
+              "lo": 0.040987759205499824,
+              "hi": 0.050355887305822904
+            },
+            "ndcg@5": {
+              "mean": 0.05243790207518788,
+              "lo": 0.04645244645487283,
+              "hi": 0.05830014341696632
+            },
+            "ndcg@10": {
+              "mean": 0.05104907673176297,
+              "lo": 0.04640450976596525,
+              "hi": 0.05591513785347994
+            },
+            "ndcg@20": {
+              "mean": 0.05497284775343463,
+              "lo": 0.05085503020635379,
+              "hi": 0.05942864424628839
+            }
+          },
+          "popularity": {
+            "recall@5": {
+              "mean": 0.011260439849933085,
+              "lo": 0.009269000469803024,
+              "hi": 0.013449829708390522
+            },
+            "recall@10": {
+              "mean": 0.019978469856900254,
+              "lo": 0.017287924313311876,
+              "hi": 0.022739164228943173
+            },
+            "recall@20": {
+              "mean": 0.035652219104919676,
+              "lo": 0.03213734704570698,
+              "hi": 0.03923895988859172
+            },
+            "ndcg@5": {
+              "mean": 0.0449025303367045,
+              "lo": 0.03983155205373503,
+              "hi": 0.05019262824515181
+            },
+            "ndcg@10": {
+              "mean": 0.04365686570323128,
+              "lo": 0.03955907290082415,
+              "hi": 0.047889777260401126
+            },
+            "ndcg@20": {
+              "mean": 0.04628796902916746,
+              "lo": 0.04276434732774381,
+              "hi": 0.049905748556053134
+            }
+          },
+          "rfm": {
+            "recall@5": {
+              "mean": 0.01293973898945558,
+              "lo": 0.010488021099410732,
+              "hi": 0.015431087895544548
+            },
+            "recall@10": {
+              "mean": 0.022705826347062415,
+              "lo": 0.01992757549037899,
+              "hi": 0.025832221135198657
+            },
+            "recall@20": {
+              "mean": 0.03905609547600337,
+              "lo": 0.0354418031511969,
+              "hi": 0.04308351544139306
+            },
+            "ndcg@5": {
+              "mean": 0.049777401441480684,
+              "lo": 0.04435132671839174,
+              "hi": 0.05584160890636156
+            },
+            "ndcg@10": {
+              "mean": 0.04923040219230497,
+              "lo": 0.04467946004169829,
+              "hi": 0.054099823829423674
+            },
+            "ndcg@20": {
+              "mean": 0.04989433357985807,
+              "lo": 0.04619295478694462,
+              "hi": 0.05395178401972243
+            }
+          }
+        },
+        "diff_ppr_pop_recall@10": {
+          "mean": 0.004919323864301805,
+          "lo": 0.0029313545973680202,
+          "hi": 0.007072090919067765
+        },
+        "diff_ppr_rfm_recall@10": {
+          "mean": 0.0021919673741396493,
+          "lo": -0.0003032901694385284,
+          "hi": 0.004858647256044991
+        }
+      },
+      {
+        "cutoff": "2011-11-01",
+        "alpha": 0.85,
+        "train_customers": 3962,
+        "train_products": 3592,
+        "train_edges": 219548,
+        "eval_customers": 1435,
+        "truth_median_size": 15.0,
+        "metrics": {
+          "ppr": {
+            "recall@5": {
+              "mean": 0.013248780871620736,
+              "lo": 0.010443293451568565,
+              "hi": 0.016575425646528873
+            },
+            "recall@10": {
+              "mean": 0.024603111361206485,
+              "lo": 0.020559676410792118,
+              "hi": 0.02893097921729803
+            },
+            "recall@20": {
+              "mean": 0.0447514629644268,
+              "lo": 0.03990248435754144,
+              "hi": 0.04973215261974397
+            },
+            "ndcg@5": {
+              "mean": 0.04224270352968705,
+              "lo": 0.0363130805359396,
+              "hi": 0.04796459118711921
+            },
+            "ndcg@10": {
+              "mean": 0.043753332297038365,
+              "lo": 0.03875384230885608,
+              "hi": 0.048405987383038675
+            },
+            "ndcg@20": {
+              "mean": 0.04951680854555711,
+              "lo": 0.045251610982265274,
+              "hi": 0.0541065165177561
+            }
+          },
+          "popularity": {
+            "recall@5": {
+              "mean": 0.011132064846497454,
+              "lo": 0.008881579387991332,
+              "hi": 0.013854879465880581
+            },
+            "recall@10": {
+              "mean": 0.01925036087674183,
+              "lo": 0.01650251670333989,
+              "hi": 0.022321027351079936
+            },
+            "recall@20": {
+              "mean": 0.03776104124571612,
+              "lo": 0.03336408988855018,
+              "hi": 0.04239851047616523
+            },
+            "ndcg@5": {
+              "mean": 0.03830993946614344,
+              "lo": 0.03252000749060728,
+              "hi": 0.043679514528598314
+            },
+            "ndcg@10": {
+              "mean": 0.03826803201870539,
+              "lo": 0.03364922966998675,
+              "hi": 0.04249479989578983
+            },
+            "ndcg@20": {
+              "mean": 0.0432676199564152,
+              "lo": 0.03916207849807708,
+              "hi": 0.0472985519795995
+            }
+          },
+          "rfm": {
+            "recall@5": {
+              "mean": 0.012459164879432135,
+              "lo": 0.010151571064272311,
+              "hi": 0.01515641741253845
+            },
+            "recall@10": {
+              "mean": 0.02028932744020613,
+              "lo": 0.01731575823508254,
+              "hi": 0.02367091135493186
+            },
+            "recall@20": {
+              "mean": 0.03769564411438545,
+              "lo": 0.033451179073918536,
+              "hi": 0.042359068585009485
+            },
+            "ndcg@5": {
+              "mean": 0.043459616500618914,
+              "lo": 0.037708188102843335,
+              "hi": 0.04925110611822177
+            },
+            "ndcg@10": {
+              "mean": 0.041787079512416773,
+              "lo": 0.037187318108045715,
+              "hi": 0.04655508123264671
+            },
+            "ndcg@20": {
+              "mean": 0.044649425546648455,
+              "lo": 0.04057913627066051,
+              "hi": 0.048928498463541165
+            }
+          }
+        },
+        "diff_ppr_pop_recall@10": {
+          "mean": 0.005352750484464651,
+          "lo": 0.0028215917228678355,
+          "hi": 0.008470525191890082
+        },
+        "diff_ppr_rfm_recall@10": {
+          "mean": 0.004313783921000349,
+          "lo": 0.0013368119087919829,
+          "hi": 0.00765556232120716
+        }
+      }
+    ],
+    "alpha_sensitivity": {
+      "cutoff": "2011-10-01",
+      "alpha": 0.5,
+      "train_customers": 3606,
+      "train_products": 3487,
+      "train_edges": 187293,
+      "eval_customers": 1630,
+      "truth_median_size": 17.0,
+      "metrics": {
+        "ppr": {
+          "recall@5": {
+            "mean": 0.01893799753696946,
+            "lo": 0.01548533865132488,
+            "hi": 0.022481630654900046
+          },
+          "recall@10": {
+            "mean": 0.03342130663142279,
+            "lo": 0.029523706382937324,
+            "hi": 0.03784255434885072
+          },
+          "recall@20": {
+            "mean": 0.056794797339207566,
+            "lo": 0.051369601448268395,
+            "hi": 0.06276894152218339
+          },
+          "ndcg@5": {
+            "mean": 0.06107993777441452,
+            "lo": 0.05462348029103922,
+            "hi": 0.06748188502925691
+          },
+          "ndcg@10": {
+            "mean": 0.06251365486447981,
+            "lo": 0.05725962748368411,
+            "hi": 0.06813021488161797
+          },
+          "ndcg@20": {
+            "mean": 0.06580385964129094,
+            "lo": 0.061095083573072646,
+            "hi": 0.07073019387727876
+          }
+        }
+      }
+    },
+    "main_cutoff": "2011-10-01",
+    "alpha": 0.85
+  }
+}
