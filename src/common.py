@@ -5,6 +5,9 @@ Notation (used in the paper too):
   B   |U| x |V| biadjacency matrix, B[u, v] = 1 if customer u bought product v
   A   full adjacency matrix [[0, B], [B^T, 0]], n = |U| + |V| nodes
   k   node degrees, m = |E| number of edges
+
+Reads data/<name> (cleaned purchase lines); writes results/results.json and
+the figure files in results/figures/.
 """
 from pathlib import Path
 import json
@@ -22,6 +25,7 @@ SEED = 168  # one fixed seed for every random step
 # ---------------------------------------------------------------- data / io
 
 def load_clean(name="clean.csv.gz"):
+    """Read a cleaned purchase table from data/ (codes kept as strings)."""
     df = pd.read_csv(ROOT / "data" / name, dtype={"InvoiceNo": str, "StockCode": str},
                      parse_dates=["InvoiceDate"])
     return df
@@ -36,6 +40,7 @@ def save_results(section, values):
 
 
 def load_results():
+    """Read the whole results/results.json."""
     return json.loads(RESULTS.read_text())
 
 

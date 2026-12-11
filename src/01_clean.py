@@ -12,7 +12,7 @@ q units, time t), find the most recent purchase line by the same customer
 of the same StockCode at or before t that still has at least q units,
 and remove q units from it (the line is dropped when it reaches 0).
 
-Writes data/clean_unmatched.csv.gz and data/clean.csv.gz (matched, used
+Reads data/Online Retail.xlsx. Writes data/clean_unmatched.csv.gz and data/clean.csv.gz (matched, used
 by every later script).
 """
 import json
@@ -31,6 +31,7 @@ NON_PRODUCT = {"POST", "DOT", "C2", "M", "BANK CHARGES", "PADS"}
 
 
 def load_raw():
+    """Read the raw Excel file."""
     # Read codes as strings so that e.g. "85123A" and "85123" stay distinct.
     return pd.read_excel(RAW, dtype={"InvoiceNo": str, "StockCode": str})
 
@@ -39,20 +40,24 @@ def clean(df):
     """Apply cleaning steps 1-4. Returns (purchases, cancellations, counts)."""
     counts = {"lines_raw": len(df)}
 
+    # step 1: no CustomerID
     no_id = df["CustomerID"].isna()
     counts["removed_no_customer"] = int(no_id.sum())
     df = df[~no_id].copy()
     df["CustomerID"] = df["CustomerID"].astype(int)
 
+    # step 2: cancellations (kept aside for matching)
     is_cancel = df["InvoiceNo"].str.startswith("C")
     counts["removed_cancellations"] = int(is_cancel.sum())
     cancels = df[is_cancel].copy()
     df = df[~is_cancel]
 
+    # step 3: non-product stock codes
     non_product = df["StockCode"].isin(NON_PRODUCT)
     counts["removed_non_product"] = int(non_product.sum())
     df = df[~non_product]
 
+    # step 4: non-positive quantity or price
     bad = (df["Quantity"] <= 0) | (df["UnitPrice"] <= 0)
     counts["removed_nonpositive"] = int(bad.sum())
     df = df[~bad]
@@ -96,6 +101,7 @@ def match_cancellations(purchases, cancels):
             stats["matched"] += 1
             stats["units_removed"] += int(q)
 
+    # --- summary counts after matching
     p["Quantity"] = qty
     stats["lines_zeroed"] = int((qty == 0).sum())
     matched = p[p["Quantity"] > 0].reset_index(drop=True)
@@ -110,6 +116,7 @@ def match_cancellations(purchases, cancels):
 
 
 def main():
+    """Clean, match cancellations, write both tables and the counts."""
     purchases, cancels, counts = clean(load_raw())
     purchases.to_csv(ROOT / "data" / "clean_unmatched.csv.gz", index=False)
 

@@ -4,6 +4,9 @@ Assumption: a customer is a wholesaler if their mean units per order line
 is in the top 10% of customers (robustness: top 5% and top 20%).
 Compares degree and global PageRank (Mann-Whitney U, Cliff's delta) and
 community membership (chi-square, Cramér's V).
+
+Reads data/clean.csv.gz and results/customer_labels.csv (run 03 first).
+Writes the "q2" section of results/results.json and fig_wholesalers.
 """
 import numpy as np
 import pandas as pd
@@ -38,6 +41,7 @@ def compare(is_w, deg, pr, com):
 
 
 def plot(is_w, deg, pr, slide):
+    """Boxplots of degree and PageRank, wholesalers vs other customers."""
     plt = c.style(slide)
     fig, axes = plt.subplots(1, 2, figsize=(13.33, 7.5) if slide else (3.4, 2.4),
                              constrained_layout=True)
@@ -64,6 +68,7 @@ def plot(is_w, deg, pr, slide):
 
 
 def main():
+    """Run Q2: flag wholesalers, test degree, PageRank and community differences."""
     df = c.load_clean()
     B, customers, products = c.biadjacency(df)
     nU = B.shape[0]
@@ -73,6 +78,7 @@ def main():
     pr_all = c.pagerank(c.full_adjacency(B), alpha=0.85)
     pr = pr_all[:nU] / pr_all[:nU].sum()   # renormalize over customers only
 
+    # --- wholesaler flag and community labels
     units = df.groupby("CustomerID")["Quantity"].mean().loc[customers].to_numpy()
     labels = pd.read_csv(c.ROOT / "results" / "customer_labels.csv").set_index("CustomerID")
     com = labels.loc[customers, "community"].to_numpy()
@@ -80,6 +86,7 @@ def main():
     sizes = np.bincount(com)
     com = np.where(sizes[com] >= 0.01 * nU, com + 1, 0)   # 0 = "small", else C1.. labels
 
+    # --- tests for the main (top 10%) and robustness cutoffs
     out = {"definition": "mean units per line in top 10% of customers",
            "spearman_degree_pagerank": float(spearmanr(deg, pr).statistic)}
     for top in [MAIN_TOP] + ROBUST_TOPS:

@@ -8,6 +8,10 @@
    then compute Barber's bipartite modularity Q_B of the partition it finds
    exactly by its formula, and report Q_B.
 3. Compare the two customer partitions with ARI and NMI.
+
+Reads data/clean.csv.gz. Writes the "q1" section of results/results.json,
+results/customer_labels.csv and product_labels.csv (used by 04), and
+fig_communities_rfm.
 """
 import warnings
 
@@ -66,6 +70,7 @@ def louvain_partition(B, seed):
 
 
 def plot_heatmap(seg, com, n_com, slide):
+    """Heatmap of the share of each RFM segment falling in each community."""
     plt = c.style(slide)
     # Communities with < 1% of customers are pooled into one "small" column.
     sizes = np.bincount(com)
@@ -97,6 +102,7 @@ def plot_heatmap(seg, com, n_com, slide):
 
 
 def main():
+    """Run Q1: RFM segments, Louvain communities, their agreement, outputs."""
     df = c.load_clean()
     B, customers, products = c.biadjacency(df)
 
@@ -138,6 +144,7 @@ def main():
             "top_products": [str(d).strip() for d in desc.iloc[top]],
         })
 
+    # --- comparison: ARI / NMI between RFM segments and communities
     out = {
         "k_rfm": K_RFM, "silhouette": sil,
         "segment_profile": seg_profile.reset_index(names="segment").to_dict(orient="records"),
@@ -153,6 +160,7 @@ def main():
         "ari_rfm_by_k": {k: float(adjusted_rand_score(s_, cu)) for k, s_ in seg_by_k.items()},
         "nmi_rfm_by_k": {k: float(normalized_mutual_info_score(s_, cu)) for k, s_ in seg_by_k.items()},
     }
+    # --- write results, label files and figures
     c.save_results("q1", out)
     pd.DataFrame({"CustomerID": customers, "rfm_segment": seg, "community": cu}) \
         .to_csv(c.ROOT / "results" / "customer_labels.csv", index=False)

@@ -15,6 +15,7 @@ import common as c  # noqa: E402
 
 
 def adj(n, edges):
+    """Symmetric 0/1 adjacency matrix on n nodes from an edge list."""
     rows, cols = zip(*edges)
     A = sp.coo_matrix((np.ones(len(edges)), (rows, cols)), shape=(n, n))
     return (A + A.T).tocsr()

@@ -3,6 +3,9 @@
 Computes the statistics of the progress update on the matched data (and |E|
 on the unmatched data, to show what cancellation matching changed), and
 draws the degree distributions on log-log axes.
+
+Reads data/clean.csv.gz and data/clean_unmatched.csv.gz. Writes the "graph"
+section of results/results.json and fig_degrees (paper and slide versions).
 """
 import numpy as np
 from scipy.sparse.csgraph import connected_components
@@ -11,6 +14,8 @@ import common as c
 
 
 def graph_stats(df):
+    """Sizes, density, degree summaries and concentration of the bipartite graph.
+    Returns the statistics dict and the customer and product degree vectors."""
     B, customers, products = c.biadjacency(df)
     nU, nV = B.shape
     m = int(B.sum())
@@ -43,6 +48,7 @@ def ccdf(k):
 
 
 def plot_degrees(ku, kv, slide):
+    """Log-log degree CCDF for customers and products."""
     plt = c.style(slide)
     fig, ax = plt.subplots(figsize=(13.33, 7.5) if slide else (3.4, 2.5),
                            constrained_layout=True)
@@ -59,6 +65,7 @@ def plot_degrees(ku, kv, slide):
 
 
 def main():
+    """Compute statistics on matched and unmatched data, save them, draw the figure."""
     stats, ku, kv = graph_stats(c.load_clean())
     unmatched, _, _ = graph_stats(c.load_clean("clean_unmatched.csv.gz"))
     stats["unmatched"] = unmatched           # every statistic before matching

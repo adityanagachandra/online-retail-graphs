@@ -13,6 +13,9 @@ Methods (each ranks only products the customer has not bought in training):
              computed on training data only), ties broken by global popularity
 Metrics: Recall@K and NDCG@K, K in {5, 10, 20}, with 95% bootstrap intervals
 over customers (1000 resamples).
+
+Reads data/clean.csv.gz. Writes the "q3" section of results/results.json
+and fig_prediction.
 """
 import warnings
 
@@ -34,6 +37,7 @@ CHUNK = 400                       # customers per batched PPR solve
 
 
 def split(df, cutoff):
+    """Training lines before the cutoff, and test lines in the next two months."""
     t0 = pd.Timestamp(cutoff)
     t1 = t0 + pd.DateOffset(months=2)
     return df[df["InvoiceDate"] < t0], df[(df["InvoiceDate"] >= t0) & (df["InvoiceDate"] < t1)]
@@ -61,6 +65,8 @@ def top_k(scores, bought_row, k):
 
 
 def evaluate(df, cutoff, alpha=ALPHA, with_baselines=True):
+    """Train on one cutoff, rank products for each customer and score
+    Recall@K and NDCG@K for PPR (and the two baselines) with bootstrap CIs."""
     train, test = split(df, cutoff)
     B, customers, products = c.biadjacency(train)
     nU, nV = B.shape
@@ -86,6 +92,7 @@ def evaluate(df, cutoff, alpha=ALPHA, with_baselines=True):
         seg_pop = np.vstack([np.asarray(B[seg == s].sum(axis=0)).ravel() for s in range(4)])
         seg_pop = seg_pop + kv / (kv.max() + 1)   # tie-break by global popularity (< 1)
 
+    # --- per-customer rankings and metrics
     ppr = ppr_scores(A, nU, rows, alpha)
     kmax = max(KS)
     per = {m: {f"recall@{k}": [] for k in KS} | {f"ndcg@{k}": [] for k in KS}
@@ -101,6 +108,7 @@ def evaluate(df, cutoff, alpha=ALPHA, with_baselines=True):
                 per[m][f"recall@{k}"].append(c.recall_at_k(list(r), truth[i], k))
                 per[m][f"ndcg@{k}"].append(c.ndcg_at_k(list(r), truth[i], k))
 
+    # --- summarize: mean and 95% bootstrap interval per method and metric
     res = {"cutoff": cutoff, "alpha": alpha, "train_customers": nU, "train_products": nV,
            "train_edges": int(B.sum()), "eval_customers": len(rows),
            "truth_median_size": float(np.median([len(truth[i]) for i in rows])),
@@ -118,6 +126,7 @@ def evaluate(df, cutoff, alpha=ALPHA, with_baselines=True):
 
 
 def plot(results, slide):
+    """Bar chart of Recall@10 with bootstrap intervals, per test window."""
     plt = c.style(slide)
     fig, ax = plt.subplots(figsize=(13.33, 7.5) if slide else (3.4, 2.4),
                            constrained_layout=True)
@@ -148,6 +157,7 @@ def plot(results, slide):
 
 
 def main():
+    """Run Q3 for each cutoff, plus the alpha = 0.5 sensitivity run."""
     df = c.load_clean()
     results = [evaluate(df, cut) for cut in CUTOFFS]
     sens = evaluate(df, MAIN_CUTOFF, alpha=ALPHA_SENSITIVITY, with_baselines=False)

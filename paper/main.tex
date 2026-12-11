@@ -7,8 +7,6 @@
 \usepackage{booktabs}
 \setcounter{secnumdepth}{0}
 
-% All numbers in the text come from results/results.json via src/06_numbers.py.
-\input{numbers.tex}
 \hypersetup{pdftitle={Uncovering graph structures on online retail data},pdfauthor={Aditya Nagachandra, Marcela Valdiva, Sabreen Shrestha, Yiwei Yin}}
 
 \newcommand{\assume}{\textbf{Assumption.}\ }
@@ -34,7 +32,7 @@
 \keywords{bipartite networks $|$ modularity $|$ PageRank $|$ customer segmentation $|$ recommendation}
 
 \begin{abstract}
-We model one year of transactions from a UK online gift retailer (\NLinesMatched\ purchase lines after cleaning) as a bipartite network of \NU\ customers and \NV\ products joined by \NE\ purchase edges. We ask three questions. (Q1) Communities found by Louvain have bipartite modularity $Q_B=\NQB$, yet they are almost independent of recency--frequency--monetary (RFM) customer segments (adjusted Rand index \NARI, normalized mutual information \NNMI): the network sees what people buy, RFM sees how much and how often. (Q2) Wholesale buyers, the top 10\% by units per order line, buy far fewer distinct products than other customers (median degree \NWDeg\ versus \NODeg, Cliff's $\delta=\NWDegDelta$) and have correspondingly lower PageRank, while their community membership differs only slightly (Cram\'er's $V=\NWV$). (Q3) Ranking unbought products by personalized PageRank raises Recall@10 over best-seller recommendations by \NSepLift--\NNovLift\ across three train/test splits, with paired 95\% bootstrap intervals that exclude zero in every split. All results come from a public dataset and a short, tested code base.
+We model one year of transactions from a UK online gift retailer (393,731\ purchase lines after cleaning) as a bipartite network of 4,324\ customers and 3,645\ products joined by 264,802\ purchase edges. We ask three questions. (Q1) Communities found by Louvain have bipartite modularity $Q_B=0.206$, yet they are almost independent of recency--frequency--monetary (RFM) customer segments (adjusted Rand index 0.007, normalized mutual information 0.011): the network sees what people buy, RFM sees how much and how often. (Q2) Wholesale buyers, the top 10\% by units per order line, buy far fewer distinct products than other customers (median degree 10\ versus 39, Cliff's $\delta=-0.53$) and have correspondingly lower PageRank, while their community membership differs only slightly (Cram\'er's $V=0.05$). (Q3) Ranking unbought products by personalized PageRank raises Recall@10 over best-seller recommendations by 21\%--28\%\ across three train/test splits, with paired 95\% bootstrap intervals that exclude zero in every split. All results come from a public dataset and a short, tested code base.
 \end{abstract}
 
 \dates{This manuscript was compiled on \today}
@@ -59,28 +57,26 @@ Retailers already segment customers. The standard tool is RFM analysis, which de
 
 Each question is a precise mathematical comparison: two partitions (Q1), two distributions (Q2) and two rankings (Q3). We define every quantity in the text and in Methods, and we label modeling choices as \emph{assumptions}, measured results as \emph{evidence}, and our reading of them as \emph{interpretation}.
 
-\section*{Data and Network}
+\section*{Results}
 
-\subsection*{The data}
-The UCI Online Retail dataset \cite{chen2015data} contains all \NLinesRaw\ invoice lines of a UK online retailer of gifts between 1 December 2010 and 9 December 2011. Each line has an invoice number, stock code, description, quantity, timestamp, unit price, customer ID and country. We remove \NNoCust\ lines without a customer ID (\NNoCustPct), \NCancel\ cancellation lines (invoice numbers starting with ``C''), \NNonProd\ lines that are not products (postage, carriage, manual adjustments, bank charges) and \NNonPos\ lines with non-positive quantity or price, leaving \NLinesClean\ lines (Table~\ref{tab:data}).
+\subsection*{Data and network}
+\paragraph{The data} The UCI Online Retail dataset \cite{chen2015data} contains all 541,909\ invoice lines of a UK online retailer of gifts between 1 December 2010 and 9 December 2011. Each line has an invoice number, stock code, description, quantity, timestamp, unit price, customer ID and country. We first remove 135,080\ lines without a customer ID (24.9\%) and set aside 8,905\ cancellation lines (invoice numbers starting with ``C'') for later matching. We then exclude 1,554\ non-product lines based on their stock codes (postage, carriage, manual adjustments, bank charges) and 33\ lines with non-positive quantity or price, leaving 396,337\ purchase lines (Table~\ref{tab:data}).
 
-\subsection*{Matching cancellations}
-Dropping cancellation lines is not enough, because the purchase each cancellation reverses stays in the data. The most extreme case is a single line of \NMaxBefore\ units that was cancelled twelve minutes later.
+\paragraph{Matching cancellations} Dropping cancellation lines is not enough, because the purchase each cancellation reverses stays in the data. The most extreme case is a single line of 80,995\ units that was cancelled twelve minutes later.
 
-\assume For each cancellation of $q$ units of product $v$ by customer $u$ at time $t$, we remove $q$ units from the most recent purchase line by $u$ of $v$ at or before $t$ that still has at least $q$ units, and drop that line if it reaches zero units.
+\assume We process cancellations in chronological order. For each cancellation of $q$ units of product $v$ by customer $u$ at time $t$, we remove $q$ units from the most recent purchase line by $u$ of $v$ at or before $t$ that still has at least $q$ units, and drop that line if it reaches zero units.
 
-\evid This rule matches \NMatched\ of the \NCancel\ cancellations (\NMatchedPct) and removes \NUnitsRemoved\ units (\NUnitsRemovedPct\ of all units); \NLinesZeroed\ purchase lines drop to zero. The largest remaining line has \NMaxAfter\ units. \NUnmatchedNonProd\ cancellations are of non-product codes such as discounts and postage, and \NUnmatchedProd\ product cancellations have no earlier purchase large enough. \interp Most of the unmatched cancellations probably reverse purchases made before December 2010, which lie outside the data, or purchases split over several lines. All results below use the matched data, which has \NLinesMatched\ lines.
+\evid This rule matches 7,387\ of the 8,905\ cancellations (83.0\%) and removes 249,418\ units (4.8\%\ of all units); 2,606\ purchase lines drop to zero. The largest remaining line has 4,800\ units. Of the unmatched cancellations, 385\ involve stock codes absent from the cleaned purchase data, and 1,133\ involve stock codes present in the cleaned data but have no eligible purchase line. \interp Unmatched cancellations may reflect purchases made before the observation period or split across several lines. Keeping fully cancelled purchases would add misleading edges and inflate node degrees. All subsequent analyses use the matched data of 393,731\ lines.
 
-\subsection*{The bipartite graph}
-Let $U$ be the set of customers and $V$ the set of products (stock codes). The graph $G=(U\cup V,E)$ has an edge $\{u,v\}$ if and only if customer $u$ bought product $v$ at least once. Its biadjacency matrix $B$ is the $|U|\times|V|$ matrix with $B_{uv}=1$ for an edge and $0$ otherwise, and its adjacency matrix is
+\paragraph{The bipartite graph} Let $U$ be the set of customers and $V$ the set of products (stock codes). The graph $G=(U\cup V,E)$ has an edge $\{u,v\}$ if and only if customer $u$ bought product $v$ at least once. Its biadjacency matrix $B$ is the $|U|\times|V|$ matrix with $B_{uv}=1$ for an edge and $0$ otherwise, and its adjacency matrix is
 \begin{equation}
 A=\begin{pmatrix}0 & B\\ B^{\mathsf T} & 0\end{pmatrix}.
 \end{equation}
 The degree of customer $u$ is $k_u=\sum_v B_{uv}$, the number of distinct products bought. The degree of product $v$ is $k_v=\sum_u B_{uv}$, the number of distinct buyers. The number of edges is $m=|E|=\sum_{u,v}B_{uv}$.
 
-\evid After matching, $G$ has $|U|=\NU$, $|V|=\NV$ and $m=\NE$ (density $m/(|U||V|)=\NDensity$) and is connected. Matching removes \NELost\ edges from the unmatched graph ($m=\NEUnmatched$, $|U|=\NUUnmatched$, $|V|=\NVUnmatched$), because some customer--product pairs consisted only of a purchase that was later cancelled. The median customer bought \NCustDegMed\ distinct products (mean \NCustDegMean, maximum \NCustDegMax), and the median product had \NProdDegMed\ buyers (maximum \NProdDegMax). The top 10\% of products by degree account for \NTopTenShare\ of all edges. Both degree distributions are heavy-tailed (Fig.~\ref{fig:degrees}).
+\evid After matching, $G$ has $|U|=4{,}324$, $|V|=3{,}645$ and $m=264{,}802$ (density $m/(|U||V|)=1.68\%$) and is connected. Matching removes 1,419\ edges from the unmatched graph ($m=266{,}221$, $|U|=4{,}334$, $|V|=3{,}659$), because some customer--product pairs consisted only of a purchase that was later cancelled. The median customer bought 35\ distinct products (mean 61.2, maximum 1,756), and the median product had 40\ buyers (maximum 873). The top 10\% of products by degree account for 40\%\ of all edges. Both degree distributions are heavy-tailed (Fig.~\ref{fig:degrees}).
 
-\interp We work on the bipartite graph itself rather than on a one-mode projection. Projecting onto customers would join every pair of buyers of a product, so a single product of degree $k$ would create $k(k-1)/2$ customer--customer edges: \NProjEdges\ for the most popular product. The projection would be dense and dominated by a few best-sellers.
+\interp We work on the bipartite graph itself rather than on a one-mode projection. Projecting onto customers would join every pair of buyers of a product, so a single product of degree $k$ would create $k(k-1)/2$ customer--customer edges: 380,628\ for the most popular product. The projection would be dense and dominated by a few best-sellers.
 
 \begin{table}[t]
 \centering
@@ -88,19 +84,19 @@ The degree of customer $u$ is $k_u=\sum_v B_{uv}$, the number of distinct produc
 \label{tab:data}
 \begin{tabular}{lr}
 \toprule
-Raw invoice lines & \NLinesRaw \\
-\quad no customer ID & $-$\NNoCust \\
-\quad cancellation lines & $-$\NCancel \\
-\quad non-product lines & $-$\NNonProd \\
-\quad non-positive quantity or price & $-$\NNonPos \\
-Clean lines & \NLinesClean \\
-Lines after cancellation matching & \NLinesMatched \\
+Raw invoice lines & 541,909 \\
+\quad no customer ID & $-$135,080 \\
+\quad cancellation lines & $-$8,905 \\
+\quad non-product lines & $-$1,554 \\
+\quad non-positive quantity or price & $-$33 \\
+Clean lines & 396,337 \\
+Lines after cancellation matching & 393,731 \\
 \midrule
-Customers $|U|$ / products $|V|$ & \NU\ / \NV \\
-Edges $m$ (unmatched data) & \NE\ (\NEUnmatched) \\
-Density / connected components & \NDensity\ / \NComponents \\
-Invoices / countries / UK share of lines & \NInvoices\ / \NCountries\ / \NUKShare \\
-Median orders per customer / units per line & \NOrdersMed\ / \NUnitsMed \\
+Customers $|U|$ / products $|V|$ & 4,324\ / 3,645 \\
+Edges $m$ (before matching) & 264,802\ (266,221) \\
+Density / connected components & 1.68\%\ / 1 \\
+Invoices / countries / UK share of lines & 18,280\ / 37\ / 89\% \\
+Median orders per customer / units per line & 2\ / 5 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -112,8 +108,6 @@ Median orders per customer / units per line & \NOrdersMed\ / \NUnitsMed \\
 \label{fig:degrees}
 \end{figure}
 
-\section*{Results}
-
 \subsection*{Q1: Communities do not follow spending segments}
 
 \paragraph{Bipartite modularity} A partition of the nodes into communities is good when many more edges fall inside communities than chance would predict. For a bipartite graph, Barber \cite{barber2007} measures this as
@@ -123,16 +117,16 @@ Q_B=\frac{1}{m}\sum_{u\in U}\sum_{v\in V}\left(B_{uv}-\frac{k_u k_v}{m}\right)\d
 \end{equation}
 where $c_u$ is the community of node $u$ and $\delta(a,b)=1$ if $a=b$ and $0$ otherwise. The term $k_uk_v/m$ is the expected number of edges between $u$ and $v$ in a random bipartite graph with the same degrees. Summing over each community $c$ gives $Q_B=\sum_c\big(e_c/m-K^U_cK^V_c/m^2\big)$, where $e_c$ is the number of edges inside $c$ and $K^U_c$, $K^V_c$ are the summed degrees of its customers and of its products.
 
-We find communities with the Louvain algorithm \cite{blondel2008}. Louvain maximizes the ordinary (Newman) modularity of the course \cite{newman2018}, $Q=\sum_c\big(L_c/m-(d_c/2m)^2\big)$, with $L_c$ edges inside $c$ and total degree $d_c$. It does not optimize $Q_B$ directly, so Louvain is an approximate method for $Q_B$. The two are closely related: on a bipartite graph $L_c=e_c$ and $d_c=K^U_c+K^V_c$, so
+We find communities with the Louvain algorithm \cite{blondel2008}. Louvain approximately maximizes the ordinary (Newman) modularity of the course \cite{newman2018}, $Q=\sum_c\big(L_c/m-(d_c/2m)^2\big)$, with $L_c$ edges inside $c$ and total degree $d_c$. Rather than optimizing $Q_B$ directly, we evaluate bipartite modularity on the resulting partition. The two are closely related: on a bipartite graph $L_c=e_c$ and $d_c=K^U_c+K^V_c$, so
 \begin{equation}
 Q_B-Q=\sum_c\frac{(K^U_c-K^V_c)^2}{4m^2}\;\ge\;0.
 \label{eq:gap}
 \end{equation}
-Newman's null model also expects edges between two customers, which can never exist. Removing them can only raise the score, so $Q$ is a lower bound for $Q_B$ of the same partition. We report $Q_B$, computed exactly from Eq.~\ref{eq:qb} for the partition Louvain returns.
+Newman's null model also expects edges between nodes of the same type, which cannot exist in a bipartite graph. Thus $Q$ is a lower bound for $Q_B$ of the same partition. We report $Q_B$, computed exactly from Eq.~\ref{eq:qb} for this partition.
 
-\evid Louvain finds \NNCom\ communities with $Q_B=\NQBfour$ ($Q=\NQN$, as Eq.~\ref{eq:gap} predicts). \NNLarge\ large communities hold \NLargeShare\ of customers, and \NNSmall\ tiny ones hold the rest. Over five random seeds, $Q_B$ ranges from \NQBmin\ to \NQBmax\ and the number of communities from \NNComMin\ to \NNComMax. The partitions from different seeds agree only partly (smallest pairwise ARI \NARISeeds), so the community boundaries are not sharp. The large communities differ in what they buy: community C3 is the most international (\NComThreeUK\ UK customers, against \NComOneUK\ in C1), and the top products of each community come from different product lines (Methods).
+\evid Louvain finds 8\ communities with $Q_B=0.2059$ ($Q=0.2057$, as Eq.~\ref{eq:gap} predicts). Four large communities hold 99.8\%\ of customers, and four tiny ones hold the rest. Over five random seeds, $Q_B$ ranges from 0.202\ to 0.206\ and the number of communities from 5\ to 9. The partitions from different seeds agree only partly (smallest pairwise ARI 0.27), so the community boundaries are not sharp. The large communities differ in what they buy: community C3 is the most international (76\%\ UK customers, against 97\%\ in C1), and the top products of each community come from different product lines (Methods).
 
-\paragraph{RFM segments} \assume We describe each customer by recency $R$ (days from their last purchase to the day after the last transaction in the data), frequency $F$ (number of distinct invoices) and monetary value $M=\sum(\text{quantity}\times\text{unit price})$. We apply $\log(1+x)$ to each, standardize, and cluster with $k$-means into $k=\NKRFM$ segments \cite{chen2012rfm}. \evid The silhouette score \cite{rousseeuw1987} is highest at $k=2$ (\NSilTwo), but that split only separates active from lapsed customers. We keep $k=4$ ($\text{silhouette}=\NSilFour$), as planned, because four segments are interpretable (from S1, lapsed one-time buyers, to S4, frequent high spenders) and match the number of large communities.
+\paragraph{RFM segments} \assume We describe each customer by recency $R$ (days from their last purchase to the day after the last transaction in the data), frequency $F$ (number of distinct invoices) and monetary value $M=\sum(\text{quantity}\times\text{unit price})$. We apply $\log(1+x)$ to each, standardize, and cluster with $k$-means into $k=4$ segments \cite{chen2012rfm}. \evid The silhouette score \cite{rousseeuw1987} is highest at $k=2$ (0.43), but that split only separates active from lapsed customers. We keep $k=4$ ($\text{silhouette}=0.34$), as planned, because four segments are interpretable (from S1, lapsed one-time buyers, to S4, frequent high spenders) and match the number of large communities.
 
 \paragraph{Comparing the two partitions} For partitions $X$ and $Y$ of the same $n$ customers, let $n_{ij}$ be the number of customers in segment $i$ and community $j$, with row sums $a_i$ and column sums $b_j$. The adjusted Rand index \cite{hubert1985} counts pairs of customers grouped together by both partitions, corrected for chance:
 \begin{equation}
@@ -141,20 +135,20 @@ Newman's null model also expects edges between two customers, which can never ex
 with $S_a=\sum_i\binom{a_i}{2}$ and $S_b=\sum_j\binom{b_j}{2}$.
 It equals 1 for identical partitions and has expected value 0 for random ones. Normalized mutual information \cite{danon2005} is $\mathrm{NMI}=2I(X;Y)/(H(X)+H(Y))$, where $H$ is entropy and $I$ is mutual information computed from the joint distribution $n_{ij}/n$. It is 1 for identical partitions and 0 for independent ones.
 
-\evid Communities and RFM segments are nearly independent: $\mathrm{ARI}=\NARI$ and $\mathrm{NMI}=\NNMI$. Every RFM segment is spread over all the large communities (Fig.~\ref{fig:q1}). The result does not depend on $k$: for every $k$ from 2 to 8, ARI is at most \NARImax\ and NMI at most \NNMImax.
+\evid Communities and RFM segments are nearly independent: $\mathrm{ARI}=0.007$ and $\mathrm{NMI}=0.011$. Every RFM segment is spread over all the large communities (Fig.~\ref{fig:q1}). The result does not depend on $k$: for every $k$ from 2 to 8, ARI is at most 0.007\ and NMI at most 0.011.
 
 \interp The network groups customers by \emph{what} they buy, and RFM groups them by \emph{how much and how recently} they buy. On this shop these are almost unrelated dimensions, so the two segmentations complement each other rather than compete.
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\linewidth]{figures/fig_communities_rfm.pdf}
-\caption{Every RFM segment spreads across all communities. Each row shows how one RFM segment's customers divide among the large Louvain communities (rows sum to 1); communities with fewer than 1\% of customers are pooled as ``small''. Rows look alike, matching ARI $=\NARI$ and NMI $=\NNMI$.}
+\caption{Every RFM segment spreads across all communities. Each row shows how one RFM segment's customers divide among the large Louvain communities (rows sum to 1); communities with fewer than 1\% of customers are pooled as ``small''. Rows look alike, matching ARI $=0.007$ and NMI $=0.011$.}
 \label{fig:q1}
 \end{figure}
 
 \subsection*{Q2: Wholesalers buy narrowly}
 
-\assume A customer is a \emph{wholesaler} if their mean number of units per order line is in the top 10\% of customers, which here means at least \NWCut\ units per line. This gives \NNW\ wholesalers and \NNO\ other customers.
+\assume A customer is a \emph{wholesaler} if their mean number of units per order line is in the top 10\% of customers, which here means at least 26.7\ units per line. This gives 433\ wholesalers and 3,891\ other customers.
 
 \paragraph{PageRank} The global PageRank vector $\pi$ \cite{page1999} solves $\pi=(1-\alpha)\tfrac{1}{n}\mathbf 1+\alpha P^{\mathsf T}\pi$ with $P=D^{-1}A$, where $D$ is the diagonal matrix of degrees and $n=|U|+|V|$. A random walker follows a random edge with probability $\alpha=0.85$ and otherwise jumps to a uniformly random node. We compute $\pi$ by power iteration and compare the customer entries.
 
@@ -164,9 +158,9 @@ V=\sqrt{\frac{\chi^2}{n\,(\min(r,c)-1)}}
 \end{equation}
 for an $r\times c$ table of $n$ customers \cite{cramer1946}, which is 0 for no association and 1 for complete association.
 
-\evid Wholesalers have much lower degree (median \NWDeg\ against \NODeg\ distinct products; $p=\NWDegP$, $\delta=\NWDegDelta$) and lower PageRank (median $\pi_u|U|=\NWPR$ against \NOPR; $p=\NWPRP$, $\delta=\NWPRDelta$; Fig.~\ref{fig:q2}). Community membership differs only slightly ($\chi^2=\NWChi$, $\text{df}=\NWDof$, $p=\NWComP$, $V=\NWV$). With the top 5\% (\NNWFive\ customers) or top 20\% (\NNWTwenty) as the cutoff, Cliff's $\delta$ for degree is \NWDegDeltaFive\ and \NWDegDeltaTwenty\ and Cram\'er's $V$ is \NWVFive\ and \NWVTwenty, so the conclusions do not depend on the cutoff.
+\evid Wholesalers have much lower degree (median 10\ against 39\ distinct products; $p=2.5\times 10^{-73}$, $\delta=-0.53$) and lower PageRank (median $\pi_u|U|=0.31$ against 0.69; $p=1.9\times 10^{-71}$, $\delta=-0.52$; Fig.~\ref{fig:q2}). Community membership differs only slightly ($\chi^2=11.6$, $\text{df}=3$, $p=0.009$, $V=0.05$). With the top 5\% (222\ customers) or top 20\% (865) as the cutoff, Cliff's $\delta$ for degree is $-0.60$ and $-0.39$ and Cram\'er's $V$ is 0.06\ and 0.08, so the conclusions do not depend on the cutoff.
 
-\interp Wholesalers buy a narrow range of products in bulk; they do not buy a wider range. The PageRank result adds little beyond degree. For a random walk on a connected undirected graph without restarts, the stationary distribution is $\pi_i=k_i/2m$ \cite{newman2018}, so PageRank is close to proportional to degree. Indeed the Spearman correlation between customer degree and PageRank is \NSpearman. Wholesalers share the communities of other customers: they buy the same kinds of products, only fewer kinds and more units of each.
+\interp Wholesalers buy a narrow range of products in bulk; they do not buy a wider range. The PageRank result adds little beyond degree. For a random walk on a connected undirected graph without restarts, the stationary distribution is $\pi_i=k_i/2m$ \cite{newman2018}, so PageRank is close to proportional to degree. Indeed, the Spearman correlation between customer degree and PageRank is 0.994. Wholesalers share the communities of other customers: they buy the same kinds of products, only fewer kinds and more units of each.
 
 \begin{figure}[t]
 \centering
@@ -192,24 +186,24 @@ The second form shows that $\pi_u$ weights random walks from $u$ of length $t$ b
 \end{gather}
 where $L_u(r)$ is the product at rank $r$; both are averaged over customers \cite{jarvelin2002}. We compare against two baselines: \emph{popularity}, which ranks unbought products by training degree $k_v$, and \emph{RFM-segment popularity}, which ranks them by the number of buyers within the customer's RFM segment (computed on training data only). The 95\% intervals are percentile bootstrap intervals over customers with 1000 resamples \cite{efron1979}. The comparisons between methods use a paired bootstrap of the per-customer difference.
 
-\evid At the main cutoff (training through September, as proposed), \NOctEval\ customers are evaluated, with a median of \NOctTruth\ new products each. Personalized PageRank reaches Recall@10 $=\NOctPprRecallTen$ \NOctPprRecallTenCI, compared with \NOctPopRecallTen\ \NOctPopRecallTenCI\ for popularity and \NOctRfmRecallTen\ \NOctRfmRecallTenCI\ for RFM-segment popularity (Table~\ref{tab:q3}, Fig.~\ref{fig:q3}). The paired difference with popularity is \NOctDiffPop\ \NOctDiffPopCI\ at this cutoff, and its interval excludes zero at all three cutoffs. Against RFM-segment popularity, the paired difference excludes zero at the September and November cutoffs but not at October (\NOctDiffRfm\ \NOctDiffRfmCI). Lowering the damping to $\alpha=0.5$ raises Recall@10 at the main cutoff to \NAlphaLowRecallTen\ \NAlphaLowRecallTenCI.
+\evid At the main cutoff (training through September, as proposed), 1,630\ customers are evaluated, with a median of 17\ new products each. Personalized PageRank reaches Recall@10 $=0.025$ [0.022, 0.029], compared with 0.020\ [0.017, 0.023]\ for popularity and 0.023\ [0.020, 0.026]\ for RFM-segment popularity (Table~\ref{tab:q3}, Fig.~\ref{fig:q3}). The paired difference with popularity is 0.0049\ [0.0029, 0.0071]\ at this cutoff, and its interval excludes zero at all three cutoffs. Against RFM-segment popularity, the paired difference excludes zero at the September and November cutoffs but not at October (0.0022\ [$-0.0003$, 0.0049]). Lowering the damping to $\alpha=0.5$ raises Recall@10 at the main cutoff to 0.033\ [0.030, 0.038].
 
-\interp The absolute recall is low because customers buy many new products (median \NOctTruth) and only 10 are recommended. The relative gain is consistent, about \NSepLift--\NNovLift\ over popularity. Eq.~\ref{eq:ppr} explains why smaller $\alpha$ helps. The mean walk length before a restart is $\alpha/(1-\alpha)$, which is 5.7 steps for $\alpha=0.85$ and 1 step for $\alpha=0.5$. Long walks forget where they started and approach the stationary distribution $\pi_i\propto k_i$, which is the popularity ranking. Short walks stay near the customer's own co-purchases.
+\interp The absolute recall is low because customers buy many new products (median 17) and only 10 are recommended. The relative gain is consistent, about 21\%--28\%\ over popularity. Eq.~\ref{eq:ppr} explains why smaller $\alpha$ helps. The mean walk length before a restart is $\alpha/(1-\alpha)$, which is 5.7 steps for $\alpha=0.85$ and 1 step for $\alpha=0.5$. Long walks forget where they started and approach the stationary distribution $\pi_i\propto k_i$, which is the popularity ranking. Short walks stay near the customer's own co-purchases.
 
 \begin{table}[t]
 \centering
-\caption{Next-purchase prediction at the main cutoff (train through September 2011, test October--November; $n=\NOctEval$ customers). Means with 95\% bootstrap intervals.}
+\caption{Next-purchase prediction at the main cutoff (train through September 2011, test October--November; $n=1{,}630$ customers). Means with 95\% bootstrap intervals.}
 \label{tab:q3}
 \setlength{\tabcolsep}{3pt}
 \begin{tabular}{lccc}
 \toprule
  & Pers.\ PageRank & Popularity & RFM segment \\
 \midrule
-Recall@5  & \NOctPprRecallFive & \NOctPopRecallFive & \NOctRfmRecallFive \\
-Recall@10 & \NOctPprRecallTen & \NOctPopRecallTen & \NOctRfmRecallTen \\
-          & {\footnotesize\NOctPprRecallTenCI} & {\footnotesize\NOctPopRecallTenCI} & {\footnotesize\NOctRfmRecallTenCI} \\
-Recall@20 & \NOctPprRecallTwenty & \NOctPopRecallTwenty & \NOctRfmRecallTwenty \\
-NDCG@10   & \NOctPprNdcgTen & \NOctPopNdcgTen & \NOctRfmNdcgTen \\
+Recall@5  & 0.014 & 0.011 & 0.013 \\
+Recall@10 & 0.025 & 0.020 & 0.023 \\
+          & {\footnotesize[0.022, 0.029]} & {\footnotesize[0.017, 0.023]} & {\footnotesize[0.020, 0.026]} \\
+Recall@20 & 0.045 & 0.036 & 0.039 \\
+NDCG@10   & 0.051 & 0.044 & 0.049 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -221,13 +215,13 @@ NDCG@10   & \NOctPprNdcgTen & \NOctPopNdcgTen & \NOctRfmNdcgTen \\
 \label{fig:q3}
 \end{figure}
 
-\section*{Discussion}
+\section*{Discussion, Conclusion and Future Work}
 
-\paragraph{Summary} Reading a sales ledger as a bipartite network answers three questions with course tools. (Q1) The network has community structure ($Q_B=\NQB$), but its communities are nearly independent of RFM spending segments ($\mathrm{ARI}=\NARI$, $\mathrm{NMI}=\NNMI$). What customers buy and how much they spend are different axes. (Q2) Wholesale buyers are narrow buyers: their median degree is \NWDeg\ against \NODeg\ ($\delta=\NWDegDelta$). PageRank tells the same story because it nearly tracks degree, and wholesalers spread across communities almost like everyone else ($V=\NWV$). (Q3) Personalized PageRank improves Recall@10 over best-sellers by \NSepLift--\NNovLift\ in all three splits, and Eq.~\ref{eq:ppr} explains why shorter walks do better.
+\paragraph{Conclusion} Reading a sales ledger as a bipartite network answers three questions with course tools. (Q1) The network has community structure ($Q_B=0.206$), but its communities are nearly independent of RFM spending segments ($\mathrm{ARI}=0.007$, $\mathrm{NMI}=0.011$). What customers buy and how much they spend are different axes. (Q2) Wholesale buyers are narrow buyers: their median degree is 10\ against 39\ ($\delta=-0.53$). PageRank tells the same story because it nearly tracks degree, and wholesalers spread across communities almost like everyone else ($V=0.05$). (Q3) Personalized PageRank improves Recall@10 over best-sellers by 21\%--28\%\ in all three splits, and Eq.~\ref{eq:ppr} explains why shorter walks do better.
 
-\paragraph{Limitations} The data cover one shop for one year, so seasonal effects (Christmas products dominate the autumn) affect both training and test windows. \NCancelUnmatchedTotal\ cancellations could not be matched to a purchase. Louvain only approximates the maximum of $Q_B$, and its partitions vary between seeds. The wholesaler definition is a threshold we chose, although the conclusions hold at 5\% and 20\%. Edges ignore quantities and repeat purchases.
+\paragraph{Limitations} The data cover one shop for one year, so seasonal effects (Christmas products dominate the autumn) affect both training and test windows. In total, 1,518\ cancellations could not be matched to a purchase. Louvain approximately maximizes $Q$ rather than $Q_B$, and the resulting partitions vary between seeds. The wholesaler definition is a threshold we chose, although the conclusions hold at 5\% and 20\%. Edges ignore quantities and repeat purchases.
 
-\paragraph{Next steps} Weighting edges by quantity, a true bipartite optimizer such as Barber's BRIM, and spectral embeddings or simplified graph convolutions \cite{wu2019sgc} are natural extensions.
+\paragraph{Future work} Three extensions follow directly. First, weighting edges by quantity or by number of repeat purchases would let the graph use the information we discard. Second, a bipartite optimizer such as Barber's BRIM would maximize $Q_B$ directly instead of through Louvain. Third, spectral embeddings or simplified graph convolutions \cite{wu2019sgc} could be compared with personalized PageRank on the same train/test splits.
 
 \matmethods{
 \subsection*{Pipeline}
@@ -253,6 +247,14 @@ Unit tests check the code against hand-computed toy values: two triangles joined
 \acknow{We thank the MATH 168 instructional team at UCLA for feedback on the project proposal and progress update.}
 
 \showacknow{}
+
+\section*{Author Contributions}
+\begin{itemize}
+\item \textbf{Marcela Valdiva (M.V.):} data cleaning, cancellation matching, community detection and the RFM comparison.
+\item \textbf{Yiwei Yin (Y.Y.):} wholesaler definition, the degree and PageRank comparison and its interpretation.
+\item \textbf{Sabreen Shrestha (S.S.):} RFM segments, train/test splits, the popularity baseline and evaluation, and the presentation slides.
+\item \textbf{Aditya Nagachandra (A.N.):} network construction, descriptive statistics, personalized PageRank and assembly of the paper.
+\end{itemize}
 
 \bibliography{references}
 

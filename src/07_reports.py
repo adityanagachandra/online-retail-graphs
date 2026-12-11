@@ -21,14 +21,17 @@ NAMES = {"2011-09-01": "train to Aug, test Sep-Oct", "2011-10-01": "train to Sep
 
 
 def n(x):
+    """Integer with thousands separators."""
     return f"{int(round(x)):,}"
 
 
 def ci(d, k=3):
+    """Format {mean, lo, hi} as 'mean [lo, hi]'."""
     return f"{d['mean']:.{k}f} [{d['lo']:.{k}f}, {d['hi']:.{k}f}]"
 
 
 def lift(res):
+    """Relative Recall@10 gain of PPR over popularity for one cutoff."""
     m = res["metrics"]
     return m["ppr"]["recall@10"]["mean"] / m["popularity"]["recall@10"]["mean"] - 1
 
@@ -172,6 +175,7 @@ Code: MIT license.
 
 # ----------------------------------------------------------- slide notes
 def pr_med(x):
+    """Rescale a PageRank value by |U| so that 1 means an average customer."""
     return x * g["customers"]
 
 
