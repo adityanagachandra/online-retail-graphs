@@ -38,6 +38,7 @@ def rfm_table(df, snapshot=None):
         snapshot = df["InvoiceDate"].max().normalize() + pd.Timedelta(days=1)
     g = df.assign(amount=df["Quantity"] * df["UnitPrice"]).groupby("CustomerID")
     return pd.DataFrame({
+        # R = days from last purchase to snapshot, F = distinct invoices, M = sum of Quantity x UnitPrice
         "recency": (snapshot - g["InvoiceDate"].max()).dt.days,
         "frequency": g["InvoiceNo"].nunique(),
         "monetary": g["amount"].sum(),
@@ -47,7 +48,9 @@ def rfm_table(df, snapshot=None):
 def rfm_segments(rfm, k=K_RFM):
     """k-means on standardized log1p(R, F, M). Segments are renumbered
     0..k-1 by increasing median monetary value so labels are stable."""
+    # log1p tames the long tails of F and M; standardizing gives each of R, F, M equal weight in distance
     X = StandardScaler().fit_transform(np.log1p(rfm[["recency", "frequency", "monetary"]]))
+    # k-means minimizes the within-cluster sum of squared distances to the centroids
     km = KMeans(n_clusters=k, n_init=10, random_state=c.SEED).fit(X)
     order = rfm.groupby(km.labels_)["monetary"].median().sort_values().index
     relabel = {old: new for new, old in enumerate(order)}
@@ -60,6 +63,7 @@ def louvain_partition(B, seed):
     nU, nV = B.shape
     A = c.full_adjacency(B)
     G = nx.from_scipy_sparse_array(A)
+    # Louvain greedily moves nodes, then merges communities, to raise Newman Q; randomized by seed
     comms = nx.algorithms.community.louvain_communities(G, seed=seed)
     labels = np.empty(nU + nV, dtype=int)
     # number communities by decreasing number of customers
@@ -109,6 +113,7 @@ def main():
     # --- RFM segments; silhouette for k = 2..8 to justify k
     rfm = rfm_table(df).loc[customers]
     seg, X = rfm_segments(rfm)
+    # silhouette s = (b - a) / max(a, b): a = mean distance within own cluster, b = to nearest other cluster
     sil = {k: float(silhouette_score(X, KMeans(n_clusters=k, n_init=10, random_state=c.SEED)
                                      .fit_predict(X), random_state=c.SEED))
            for k in range(2, 9)}
@@ -122,11 +127,13 @@ def main():
     for s in LOUVAIN_SEEDS:
         cu, cv, A, lab = louvain_partition(B, s)
         runs.append({"seed": s, "n": int(len(np.unique(lab))),
+                     # score the same partition two ways: Barber Q_B (reported) and Newman Q (what Louvain optimized)
                      "Q_B": float(c.barber_modularity(B, cu, cv)),
                      "Q_newman": float(c.newman_modularity(A, lab)),
                      "cu": cu, "cv": cv})
     best = runs[0]
     cu, cv = best["cu"], best["cv"]
+    # stability: how well each other seed's customer partition agrees with the reported one
     ari_seeds = [adjusted_rand_score(cu, r["cu"]) for r in runs[1:]]
 
     # --- describe each community: size, share of UK customers, top products
@@ -152,7 +159,9 @@ def main():
         "Q_B_over_seeds": [r["Q_B"] for r in runs],
         "n_communities_over_seeds": [r["n"] for r in runs],
         "ari_between_seeds_min": float(min(ari_seeds)),
+        # ARI = (RI - E[RI]) / (max RI - E[RI]): pair agreement corrected for chance; 1 identical, ~0 unrelated
         "ari_rfm": float(adjusted_rand_score(seg, cu)),
+        # NMI = I(seg; com) / mean(H(seg), H(com)): shared information, 0 = independent, 1 = identical
         "nmi_rfm": float(normalized_mutual_info_score(seg, cu)),
         "community_profile": com_profile,
         "small_communities": int((np.bincount(cu) < 0.01 * len(cu)).sum()),

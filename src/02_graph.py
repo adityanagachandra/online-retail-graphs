@@ -18,13 +18,17 @@ def graph_stats(df):
     Returns the statistics dict and the customer and product degree vectors."""
     B, customers, products = c.biadjacency(df)
     nU, nV = B.shape
+    # m = |E| = sum of B_uv
     m = int(B.sum())
+    # k_u = sum_v B_uv (row sums), k_v = sum_u B_uv (column sums)
     ku = np.asarray(B.sum(axis=1)).ravel()   # customer degrees
     kv = np.asarray(B.sum(axis=0)).ravel()   # product degrees
+    # components of the full graph A (customers and products together)
     n_comp = connected_components(c.full_adjacency(B), directed=False)[0]
     top = int(np.ceil(0.10 * nV))            # top 10% of products by degree
     return {
         "customers": nU, "products": nV, "edges": m,
+        # density = m / (|U| |V|): share of possible customer-product pairs that happened
         "density": m / (nU * nV), "components": int(n_comp),
         "invoices": int(df["InvoiceNo"].nunique()),
         "countries": int(df["Country"].nunique()),
@@ -34,8 +38,10 @@ def graph_stats(df):
         "prod_deg_median": float(np.median(kv)), "prod_deg_max": int(kv.max()),
         "orders_per_customer_median": float(df.groupby("CustomerID")["InvoiceNo"].nunique().median()),
         "units_per_line_median": float(df["Quantity"].median()),
+        # share of all edges that touch the 10% most-bought products
         "top10pct_product_edge_share": float(np.sort(kv)[::-1][:top].sum() / m),
         # edges a unipartite customer projection would get from the top product
+        # a product with k buyers links every pair of them in a projection: k (k - 1) / 2 edges
         "projection_edges_top_product": int(kv.max() * (kv.max() - 1) // 2),
         "lines": len(df),
     }, ku, kv
@@ -44,6 +50,7 @@ def graph_stats(df):
 def ccdf(k):
     """Fraction of nodes with degree >= x, for each distinct degree x."""
     x = np.sort(np.unique(k))
+    # CCDF P(K >= x); a straight line on log-log axes means a heavy tail
     return x, np.array([(k >= v).mean() for v in x])
 
 

@@ -39,6 +39,7 @@ CHUNK = 400                       # customers per batched PPR solve
 def split(df, cutoff):
     """Training lines before the cutoff, and test lines in the next two months."""
     t0 = pd.Timestamp(cutoff)
+    # train = [start, t0), test = [t0, t0 + 2 months): the model never sees the future
     t1 = t0 + pd.DateOffset(months=2)
     return df[df["InvoiceDate"] < t0], df[(df["InvoiceDate"] >= t0) & (df["InvoiceDate"] < t1)]
 
@@ -52,6 +53,7 @@ def ppr_scores(A, nU, rows, alpha):
         r = rows[i:i + CHUNK]
         E = np.zeros((n, len(r)))
         E[r, np.arange(len(r))] = 1.0           # e_u, restart at customer u
+        # solves pi_u = (1 - alpha) e_u + alpha P^T pi_u for every customer column at once
         pi = c.pagerank(A, alpha=alpha, restart=E, tol=1e-8)
         out.append(pi[nU:].T)                   # keep product nodes only
     return np.vstack(out)
@@ -80,6 +82,7 @@ def evaluate(df, cutoff, alpha=ALPHA, with_baselines=True):
     truth = {}
     for u, items in test.groupby("CustomerID")["StockCode"]:
         i = cidx[u]
+        # truth = test-window products minus products already bought in training
         new = {pidx[p] for p in items} - set(B[i].indices)
         if new:
             truth[i] = new
@@ -89,6 +92,7 @@ def evaluate(df, cutoff, alpha=ALPHA, with_baselines=True):
     if with_baselines:
         rfm = rfm_mod.rfm_table(train, snapshot=pd.Timestamp(cutoff)).loc[customers]
         seg, _ = rfm_mod.rfm_segments(rfm)
+        # seg_pop[s, v] = number of customers in segment s who bought v (column sums of B over s)
         seg_pop = np.vstack([np.asarray(B[seg == s].sum(axis=0)).ravel() for s in range(4)])
         seg_pop = seg_pop + kv / (kv.max() + 1)   # tie-break by global popularity (< 1)
 
@@ -101,6 +105,7 @@ def evaluate(df, cutoff, alpha=ALPHA, with_baselines=True):
         bought = B[i].indices
         ranked = {"ppr": top_k(ppr[j], bought, kmax)}
         if with_baselines:
+            # popularity baseline: rank products by training degree k_v
             ranked["popularity"] = top_k(kv, bought, kmax)
             ranked["rfm"] = top_k(seg_pop[seg[i]], bought, kmax)
         for m, r in ranked.items():
@@ -118,6 +123,7 @@ def evaluate(df, cutoff, alpha=ALPHA, with_baselines=True):
                              for name, v in d.items()}
     if with_baselines:
         # paired bootstrap of the difference PPR - popularity in Recall@10
+        # paired: both methods are scored on the same customers, so resample the per-customer differences
         diff = np.array(per["ppr"]["recall@10"]) - np.array(per["popularity"]["recall@10"])
         res["diff_ppr_pop_recall@10"] = dict(zip(["mean", "lo", "hi"], c.bootstrap_ci(diff)))
         diff = np.array(per["ppr"]["recall@10"]) - np.array(per["rfm"]["recall@10"])

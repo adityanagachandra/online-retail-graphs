@@ -91,12 +91,14 @@ def match_cancellations(purchases, cancels):
         hit = None
         # Walk backwards in time: the first line with enough units wins.
         for i in reversed(index.get((row.CustomerID, row.StockCode), [])):
+            # match rule: purchase at or before the cancellation, with at least q units left
             if times[i] <= row.InvoiceDate and qty[i] >= q:
                 hit = i
                 break
         if hit is None:
             stats["unmatched_product"] += 1
         else:
+            # undo the cancelled units; the line is dropped below if it reaches 0
             qty[hit] -= q
             stats["matched"] += 1
             stats["units_removed"] += int(q)

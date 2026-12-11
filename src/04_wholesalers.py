@@ -25,12 +25,14 @@ def compare(is_w, deg, pr, com):
         a, b = x[is_w], x[~is_w]
         out[f"{name}_median_wholesale"] = float(np.median(a))
         out[f"{name}_median_other"] = float(np.median(b))
+        # Mann-Whitney U: rank-based test of whether one group tends to be larger; no normality assumed
         out[f"{name}_p"] = float(mannwhitneyu(a, b, alternative="two-sided").pvalue)
         out[f"{name}_cliffs_delta"] = float(c.cliffs_delta(a, b))
     # chi-square over the large communities only (pooled "small" group has
     # too few customers for the chi-square approximation)
     keep = com > 0
     table = pd.crosstab(is_w[keep], com[keep])
+    # chi-square test of independence: wholesaler flag (2 rows) vs community (columns)
     chi2, p, dof, _ = chi2_contingency(table.values, correction=False)
     out.update({"community_chi2": float(chi2), "community_dof": int(dof),
                 "community_p": float(p), "community_cramers_v": c.cramers_v(table.values)})
@@ -76,9 +78,11 @@ def main():
 
     # Global PageRank on the bipartite graph (damping 0.85, uniform restart).
     pr_all = c.pagerank(c.full_adjacency(B), alpha=0.85)
+    # Undirected graph: stationary pi_i = k_i / 2m (alpha -> 1), so PageRank should track degree
     pr = pr_all[:nU] / pr_all[:nU].sum()   # renormalize over customers only
 
     # --- wholesaler flag and community labels
+    # wholesale signal: mean units per order line for each customer
     units = df.groupby("CustomerID")["Quantity"].mean().loc[customers].to_numpy()
     labels = pd.read_csv(c.ROOT / "results" / "customer_labels.csv").set_index("CustomerID")
     com = labels.loc[customers, "community"].to_numpy()
@@ -88,8 +92,10 @@ def main():
 
     # --- tests for the main (top 10%) and robustness cutoffs
     out = {"definition": "mean units per line in top 10% of customers",
+           # Spearman rho = Pearson correlation of the ranks; checks PageRank against degree
            "spearman_degree_pagerank": float(spearmanr(deg, pr).statistic)}
     for top in [MAIN_TOP] + ROBUST_TOPS:
+        # threshold = (1 - top) quantile, e.g. the 90th percentile for the top 10%
         cut = np.quantile(units, 1 - top)
         is_w = units >= cut
         res = compare(is_w, deg, pr, com)
